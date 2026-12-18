@@ -38,11 +38,13 @@ export function calculateProjection(
     let sipGrowth = 0;
     const totalInvested = currentBase + monthlyInvestment * months;
 
-    if (months > 0 && monthlyRate > 0) {
+    if (months > 0) {
       sipGrowth =
-        monthlyInvestment *
-        ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
-        (1 + monthlyRate);
+        monthlyRate > 0
+          ? monthlyInvestment *
+            ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
+            (1 + monthlyRate)
+          : monthlyInvestment * months;
     }
 
     const totalWealth = Math.round(baseGrowth + sipGrowth);
@@ -58,14 +60,16 @@ export function calculateProjection(
   const point10 = points.find((p) => p.year === 10)?.wealth ?? 7680000;
   const point15 = points.find((p) => p.year === 15)?.wealth ?? 14800000;
   
-  // Also compute 20 years for extra insight
+  // Also compute 20 years for extra insight (guard zero return rate to avoid NaN)
   const months20 = 20 * 12;
-  const wealth20 = Math.round(
-    currentBase * Math.pow(1 + monthlyRate, months20) +
-      monthlyInvestment *
+  const base20 = currentBase * Math.pow(1 + monthlyRate, months20);
+  const sip20 =
+    monthlyRate > 0
+      ? monthlyInvestment *
         ((Math.pow(1 + monthlyRate, months20) - 1) / monthlyRate) *
         (1 + monthlyRate)
-  );
+      : monthlyInvestment * months20;
+  const wealth20 = Math.round(base20 + sip20);
 
   return {
     current: currentBase,
